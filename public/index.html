@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICHA Crypto Scanner</title><link rel="stylesheet" href="/style.css?v=15"><style>body.customer-signed-in .hero,body.customer-signed-in footer,body.customer-signed-in #email-register-panel,body.customer-signed-in #email-login-panel{display:none!important}body.customer-signed-in main>[data-dashboard-page][hidden]{display:none!important}body.customer-signed-in main>[data-dashboard-page]:not([hidden]){display:block}</style></head>
+<body><header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div class="brand"><span class="mark">IC</span><div><h1>ICHA Crypto Scanner</h1><p>Multi-coin arbitrage monitor • Market scanner + paper simulation + guarded Bybit Spot orders</p></div></div><div><span class="status"><i></i> SCAN + MANUAL LIVE ORDERS</span></div></header>
+<main><section class="hero"><div><p class="eyebrow">MULTI-MARKET ARBITRAGE MONITOR</p><h2>Find the coin.<br><em>Compare the exchanges.</em></h2><p class="sub">Scan the 60 currently configured USDT spot pairs across Binance, Bybit, OKX, MEXC and Bitget. Show only opportunities estimated to net at least $1.00 after both trading fees; this is a target, not a guaranteed profit.</p></div><div class="hero-chip">Real Bybit Spot orders<br><b>Manual execution · automatic arbitrage not active</b></div></section>
+<section class="panel customer-panel" id="email-register-panel">
+<div class="section-head"><div><p class="eyebrow">CUSTOMER ACCOUNT</p><h3>Create your account</h3></div><span class="muted">Email registration</span></div>
+<p class="sub">Register with your email address and create a separate password for this website. No OTP is required. Do not enter your Gmail password.</p>
+<form id="email-register-form" class="customer-auth" novalidate>
+<label for="register-email">Email address</label>
+<input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required>
+<label for="register-password">Create password</label>
+<input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required>
+<button id="email-register-submit" type="submit">Create account</button>
+</form>
+<p id="email-register-status" class="notice" aria-live="polite">Ready to register.</p>
+</section>
+<section class="panel customer-panel" id="email-login-panel">
+<div class="section-head"><div><p class="eyebrow">CUSTOMER ACCOUNT</p><h3>Sign in</h3></div><span class="muted">Existing account</span></div>
+<form id="email-login-form" class="customer-auth" novalidate>
+<label for="login-email">Email address</label>
+<input id="login-email" name="email" type="email" autocomplete="username" placeholder="you@gmail.com" required>
+<label for="login-password">Password</label>
+<input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Your website password" required>
+<button id="email-login-submit" type="submit">Login</button>
+</form>
+<p id="email-login-status" class="notice" aria-live="polite">Enter your registered email and password.</p>
+</section>
+<section class="panel customer-panel" id="customer-dashboard" hidden>
+<div class="section-head"><div><p class="eyebrow">ACCOUNT</p><h3>Your dashboard</h3></div><span class="muted" id="customer-dashboard-email"></span></div>
+<p class="notice" id="customer-dashboard-status">You are signed in.</p>
+<details class="customer-dashboard-menu" style="margin:14px 0;border:1px solid var(--line,#29445b);border-radius:12px;padding:12px"><summary style="cursor:pointer;font-weight:700;padding:6px">☰ OPEN DASHBOARD MENU</summary>
+<nav aria-label="Dashboard menu" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-top:14px"><a class="button" href="#scanner-workspace">Scanner, results &amp; history</a><a class="button secondary" href="#exchange-connections">Exchange connections (5)</a><a class="button secondary" href="#automatic-spot">Automatic Spot trading</a><a class="button secondary" href="#paper-trading">Paper scanner controls</a><a class="button secondary" href="#paper-total-summary-page">Paper profit &amp; loss</a><a class="button secondary" href="#paper-history">Paper trade history</a><a class="button secondary" href="#bybit-testnet">Testnet order testing</a><a class="button secondary" href="#bybit-live-trading">Real Bybit orders</a><a class="button secondary" href="#risk-notice">How to use / risk information</a><a class="button" href="#learn-more">Learn how to trade</a></nav><button id="customer-logout" class="secondary" type="button" style="margin-top:12px">Logout</button></details>
+</section>
+<section class="panel" data-dashboard-page id="scanner-workspace"><div class="section-head"><div><p class="eyebrow">YOUR COMPLETE SCANNER WORKSPACE</p><h3>Scan, review results and track paper performance</h3></div><span class="muted">All scanner activity in one place</span></div><p class="sub">Start a manual market scan, review the best exchange price differences, and see your previous scans below. Your separate paper scanner simulates trades using virtual funds. A manual scan is only a market check; it does not place a real order or automatically create a paper trade.</p>
+<section class="panel paper-panel" id="paper-total-summary-page"><div class="section-head"><div><p class="eyebrow">PAPER ACCOUNT</p><h3>Profit &amp; Loss</h3></div><span class="muted">Virtual trading results · USDT</span></div><p id="paper-pnl-status" class="notice" aria-live="polite">Sign in to view the latest read-only paper profit and loss summary.</p><h4 class="daily-title">Today's paper profit &amp; loss <span>Nigeria time (WAT)</span></h4><p class="sub">Daily mark-to-market includes changes in the value of virtual holdings across supported USDT pairs, even when no trade has completed. It is an estimated liquidation value after sell fees, not the same as realized trading loss.</p><p class="notice"><b>How to read this report:</b> “Net realized P&amp;L” is the result of closed paper trades. “Daily mark-to-market” includes estimated gains or losses on open virtual holdings and may change with market prices. “Total P&amp;L vs starting balance” compares the paper account’s current estimated equity with its original virtual balance. These figures are simulated and are not money earned or lost in your exchange account.</p><div id="paper-daily-summary" class="daily-grid"><div class="daily-card"><small>REALIZED PROFIT</small><strong>—</strong></div><div class="daily-card"><small>REALIZED LOSS</small><strong>—</strong></div><div class="daily-card"><small>NET REALIZED P&amp;L</small><strong>—</strong></div><div class="daily-card"><small>DAILY MARK-TO-MARKET</small><strong>—</strong></div><div class="daily-card"><small>TRADES TODAY</small><strong>—</strong></div><div class="daily-card"><small>FEES TODAY</small><strong>—</strong></div></div><h4 class="daily-title">All-time paper profit &amp; loss</h4><div id="paper-total-summary" class="daily-grid"><div class="daily-card"><small>ALL-TIME REALIZED PROFIT</small><strong>—</strong></div><div class="daily-card"><small>ALL-TIME REALIZED LOSS</small><strong>—</strong></div><div class="daily-card"><small>ALL-TIME NET REALIZED P&amp;L</small><strong>—</strong></div><div class="daily-card"><small>CURRENT VIRTUAL EQUITY</small><strong>—</strong></div><div class="daily-card"><small>TOTAL P&amp;L VS STARTING BALANCE</small><strong>—</strong></div></div><div id="daily-earnings-history" class="paper-history"></div>
+</section>
+<details class="panel" id="learn-more"><summary style="cursor:pointer;font-weight:700;padding:8px">📘 Learn how to trade — open the step-by-step guide</summary><div class="section-head"><div><p class="eyebrow">CUSTOMER LEARNING CENTRE</p><h3>Learn how to trade with ICHA Crypto Scanner</h3></div><span class="muted">Step-by-step feature guide</span></div>
+<p class="sub">This guide explains what each feature is for, what it currently does, and what it does not do. Read this before connecting an exchange or using real funds.</p>
+<h4>1. Market scanner — compare prices across exchanges</h4>
+<p>The scanner reads public market order books and compares buy and sell prices for the configured USDT coin pairs. The current setup is configured for 60 pairs and the Binance, Bybit, OKX, MEXC and Bitget markets. It helps you spot price differences; it does not move funds or guarantee that the prices will still be available when you trade.</p>
+<ul><li><b>Scan all pairs:</b> checks the configured coin list.</li><li><b>Scan this coin:</b> checks the symbol entered in the coin field.</li><li><b>Trade size:</b> changes the notional amount used for the estimate, not a real order amount.</li><li><b>Fee per side:</b> estimates fees for both the buy and sell sides using the rate you enter.</li><li><b>Exchanges online:</b> indicates the market sources currently responding.</li><li><b>Positive estimates:</b> counts results passing the displayed estimated-net filter. A positive estimate is not a guaranteed opportunity.</li></ul>
+<h4>2. Best opportunities — understand the price comparison</h4>
+<p>Each row shows the coin, the lower-price exchange to buy on, the higher-price exchange to sell on, estimated average prices, estimated fees and estimated net result. It is a comparison only. It does not check whether you already have the required coin and quote-currency balances on both exchanges, and it does not execute a cross-exchange transfer or trade.</p>
+<h4>3. Manual scan history — remember what you checked</h4>
+<p>This records completed manual scans in the browser on the device being used. It helps you compare previous scan results. It is separate from paper trade history and is not a cloud-synchronised customer record; clearing browser data or changing devices can remove or hide this local history.</p>
+<h4>4. Personal paper scanner — practise with virtual funds</h4>
+<p>Each customer has a separate virtual paper account. The scanner is designed to check the configured pairs on a five-minute cycle and simulate trades only where that account has eligible virtual inventory and all safety checks pass. It does not use real exchange funds, and paper results are not withdrawable money.</p>
+<ul><li><b>Start / stop controls:</b> control your own paper scanner where available.</li><li><b>Scan cycle:</b> one completed pass through the configured scan list.</li><li><b>Completed paper trade:</b> a simulated transaction actually recorded by the paper engine. A scan cycle can complete with zero trades.</li><li><b>Why no trade?</b> There may be no qualifying price difference, the coin may not have virtual inventory, market data may be stale, or fee, spread, slippage, price-move or daily-loss safeguards may reject the opportunity.</li><li><b>Risk controls:</b> configured limits are intended to prevent unsafe simulated entries. They can mean fewer trades; do not disable them just to increase activity.</li></ul>
+<h4>5. Profit &amp; loss — understand the account figures</h4>
+<ul><li><b>Realized profit / loss:</b> results from paper trades that have closed.</li><li><b>Net realized P&amp;L:</b> realized gains minus realized losses and recorded fees.</li><li><b>Unrealized / mark-to-market P&amp;L:</b> estimated change in value of open virtual holdings; it changes with market prices.</li><li><b>Daily P&amp;L:</b> the paper account's estimated daily result, including the effect of open virtual holdings where shown.</li><li><b>Virtual equity:</b> estimated value of the virtual account. It is not a bank balance or exchange balance.</li><li><b>Trade history:</b> records simulated trades, not every scan cycle or every market opportunity.</li></ul>
+<h4>6. Exchange connections — what each connection is for</h4>
+<ul><li><b>Public market data:</b> used for price and order-book comparison; no private API key is needed for the public scanner.</li><li><b>Bybit mainnet:</b> customer-owned API connection supports account verification and the separate manual Spot limit-order panel. Every real order requires customer confirmation. Automatic cross-exchange real-money arbitrage is not enabled.</li><li><b>Bybit Testnet:</b> separate simulated exchange environment for practising limit orders with Testnet funds. It does not place real mainnet orders.</li><li><b>Binance, OKX, MEXC and Bitget account connections:</b> connection/credential verification features are present, but live order execution through these connections is not enabled.</li></ul>
+<h4>7. Real Bybit orders — optional and high risk</h4>
+<p>This feature submits manual Spot limit orders to your own Bybit mainnet account after you connect a suitable API key and explicitly confirm the order. A limit order may remain open or may never fill. Check the pair, side, quantity and limit price carefully. Keep withdrawals and transfers disabled on API keys. Never share API credentials with anyone.</p>
+<h4>8. What ICHA does not currently do</h4>
+<ul><li>It does not guarantee profit or provide guaranteed income.</li><li>It does not automatically buy on one exchange and sell on another with real money.</li><li>It does not automatically transfer coins between exchanges.</li><li>It does not place live orders on Binance, OKX, MEXC or Bitget.</li><li>A completed scan does not mean a trade happened.</li></ul>
+<p class="warning"><b>Important:</b> Crypto prices can change quickly. Estimates may exclude withdrawal/network costs, taxes, delays, exchange-specific fee discounts and other execution risks. Start with paper trading. Only use real funds if you understand the risks and can afford a loss.</p>
+<p><a href="#scanner">Back to the scanner controls</a> · <a href="#paper-total-summary-page">View paper profit &amp; loss</a> · <a href="#exchange-connections">Exchange connections</a></p></details>
+<div class="panel" id="customer-quick-guide"><h4>How to use this dashboard</h4>
+<ol><li><b>Manual market scan:</b> Press “Scan 60 configured pairs” to compare available public order-book prices. This is a snapshot, not a trade.</li>
+<li><b>Read the opportunity list:</b> “Buy on” is the exchange with the lower estimated buy price; “Sell on” is the exchange with the higher estimated sell price. “Estimated net” subtracts the entered trading fees, but prices can change before an order fills.</li>
+<li><b>Paper scanner:</b> Start your private virtual account to simulate trading. It uses virtual USDT only. A completed scan cycle is not a completed trade.</li>
+<li><b>Review results:</b> Check scan history, completed paper trades, realized P&amp;L and mark-to-market P&amp;L separately.</li></ol>
+<p class="notice"><b>Important:</b> Public market scanning does not need your exchange API keys. The manual scanner does not move money. Real Bybit orders are a separate optional feature and require your own Bybit connection plus a separate confirmation for every order.</p>
+<h4>What the main terms mean</h4>
+<ul><li><b>Scan cycle:</b> One full pass through the configured coin list.</li><li><b>Pairs scanned:</b> How many coin/order-book pairs were checked in that cycle.</li><li><b>Opportunity:</b> A price difference that passes the displayed estimate filters; it is not guaranteed profit or an instruction to trade.</li><li><b>Completed trade:</b> A simulated buy/sell recorded by the paper account, not simply a scan.</li><li><b>Realized P&amp;L:</b> Profit or loss from closed simulated trades after recorded trading fees.</li><li><b>Unrealized / mark-to-market P&amp;L:</b> Estimated change in value of virtual holdings that have not been fully sold. It can move up or down.</li><li><b>Virtual equity:</b> The current estimated value of the paper account, not withdrawable cash.</li></ul>
+</div><section class="panel" id="manual-scan-workspace"><section class="controls" id="scanner"><div class="field"><label>OPTIONAL SINGLE COIN</label><input id="symbol" value="BTCUSDT" maxlength="15"></div><div class="field"><label>TRADE SIZE (USDT)</label><input id="budget" type="number" min="10" max="100000" value="100"></div><div class="field"><label>FEE PER SIDE (%)</label><input id="fee" type="number" min="0" max="2" step="0.01" value="0.10"></div><button id="scan" type="button">Scan 60 configured pairs</button><button id="scan-one" type="button" class="secondary">Scan this coin</button></section>
+<section class="summary" id="summary"><div class="panel"><small>EXCHANGES ONLINE</small><strong id="online">—</strong></div><div class="panel"><small>POSITIVE ESTIMATES AFTER FEES</small><strong id="count">—</strong></div><div class="panel"><small>LAST SCAN</small><strong id="last">Not scanned</strong></div></section>
+<section class="panel" id="opportunities"><div class="section-head"><div><p class="eyebrow">RANKED ORDER-BOOK ESTIMATES</p><h3>Best opportunities</h3></div><span class="muted">Minimum $1.00 estimated net after fees</span></div><div id="markets" class="markets"><p class="muted">Run a scan to compare exchanges.</p></div><div class="table-wrap"><table><thead><tr><th>COIN</th><th>BUY ON</th><th>SELL ON</th><th>BUY AVG.</th><th>SELL AVG.</th><th>EST. FEES</th><th>EST. NET</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">No scan results yet.</td></tr></tbody></table></div><p id="notice" class="notice">The market comparison is read-only. Your separate paper scanner simulates buys and sells. Real Bybit Spot limit orders are available only in the dedicated live-trading panel after explicit confirmation; automatic cross-exchange real-money execution is not active.</p></section>
+<section class="panel" id="manual-scan-history"><div class="section-head"><div><p class="eyebrow">YOUR MANUAL SCANS</p><h3>Recent scan history</h3></div><button id="clear-manual-scan-history" type="button" class="secondary">Clear history</button></div><p class="sub">Completed manual scans are saved in this browser on this device. Paper-trading history remains separate.</p><div id="manual-scan-history-list" class="table-wrap"><p class="notice">No manual scans recorded yet. Run a scan above to start your history.</p></div></section></section>
+</section>
+<section class="panel" data-dashboard-page id="exchange-connections">
+<div class="section-head"><div><p class="eyebrow">EXCHANGE CONNECTIONS · 1 OF 5</p><h3>Connect your exchange accounts</h3></div><span class="muted">Customer-owned API</span></div>
+<p class="sub">All five supported account connections are grouped on this page: Bybit, Binance, OKX, MEXC and Bitget. Connect only the exchanges you actually use. Public market scanning and paper trading do not require private API keys. Each exchange card below has its own connection status and verification controls.</p><p class="notice"><b>Before connecting:</b> You do not need this connection for public market scans or paper trading. Only connect if you intend to use the separate Bybit account features. Create a dedicated API key, restrict its permissions to the minimum required, and never enable withdrawals or transfers.</p>
+<form id="bybit-connect-form" class="customer-auth" autocomplete="off">
+<label for="bybit-api-key">Bybit API key</label>
+<input id="bybit-api-key" name="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="Paste your Bybit API key" required>
+<label for="bybit-api-secret">Bybit API secret</label>
+<input id="bybit-api-secret" name="secret" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="Paste your Bybit API secret" required>
+<label style="display:flex;align-items:flex-start;gap:10px"><input id="bybit-no-withdrawals" type="checkbox" required style="width:auto;margin-top:3px"> I created this API key for ICHA Crypto Scanner and withdrawals and transfers are disabled.</label>
+<button id="bybit-connect-submit" type="submit">Connect and verify Bybit</button>
+</form>
+<p id="bybit-connection-status" class="notice" aria-live="polite">No Bybit account connection has been checked yet.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<button id="bybit-verify-saved" type="button" class="secondary">Verify saved connection</button>
+<button id="bybit-disconnect" type="button" class="secondary">Disconnect Bybit</button>
+</div>
+<p class="sub">Security: ICHA encrypts the API key and secret before saving them. Credentials are not displayed again or stored in your browser. Use a dedicated system-generated HMAC key. For future spot trading, enable SpotTrade only; keep Withdraw and all transfer permissions disabled. Do not share your API key. This verified connection is required for real Spot orders; submit each real order separately from the Real-money Bybit Spot panel.</p>
+
+<section class="panel" id="other-exchange-connections">
+<div class="section-head"><div><p class="eyebrow">EXCHANGE CONNECTIONS · 2–5 OF 5</p><h3>Binance, OKX, MEXC and Bitget</h3></div><span class="muted">Your own API keys</span></div>
+<p class="sub">Binance and OKX keys are checked against their API permission settings; this safe connection accepts read-only keys only. MEXC credentials are checked against the Spot account endpoint, but MEXC does not expose the API key's trade scope in that response. Bitget and Bybit have separate verification flows. None of these four exchanges can place orders through ICHA yet. Never paste your API keys into chat.</p>
+<div class="exchange-connect-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+<div class="panel"><h4>Binance</h4><form id="binance-connect-form" class="customer-auth" autocomplete="off">
+<label for="binance-api-key">API key</label><input id="binance-api-key" type="password" autocomplete="off" required maxlength="512">
+<label for="binance-api-secret">Secret key</label><input id="binance-api-secret" type="password" autocomplete="new-password" required maxlength="512">
+<label style="display:flex;gap:8px"><input id="binance-no-withdrawals" type="checkbox" required style="width:auto"> I confirm this key has no withdrawal, transfer, margin or futures permissions</label>
+<button id="binance-connect-submit" type="submit">Connect and verify Binance</button></form><p id="binance-connection-status" class="notice" aria-live="polite">Not connected.</p><button id="binance-verify-saved" type="button" class="secondary">Verify saved Binance key</button> <button id="binance-disconnect" type="button" class="secondary">Disconnect Binance</button></div>
+<div class="panel"><h4>OKX</h4><form id="okx-connect-form" class="customer-auth" autocomplete="off">
+<label for="okx-api-key">API key</label><input id="okx-api-key" type="password" autocomplete="off" required maxlength="512">
+<label for="okx-api-secret">Secret key</label><input id="okx-api-secret" type="password" autocomplete="new-password" required maxlength="512">
+<label for="okx-passphrase">API passphrase</label><input id="okx-passphrase" type="password" autocomplete="new-password" required maxlength="256">
+<label style="display:flex;gap:8px"><input id="okx-no-withdrawals" type="checkbox" required style="width:auto"> I confirm this is a Read-only key with no Trade or Withdraw permission</label>
+<button id="okx-connect-submit" type="submit">Connect and verify OKX</button></form><p id="okx-connection-status" class="notice" aria-live="polite">Not connected.</p><button id="okx-verify-saved" type="button" class="secondary">Verify saved OKX key</button> <button id="okx-disconnect" type="button" class="secondary">Disconnect OKX</button></div>
+<div class="panel"><h4>MEXC</h4><form id="mexc-connect-form" class="customer-auth" autocomplete="off">
+<label for="mexc-api-key">API key</label><input id="mexc-api-key" type="password" autocomplete="off" required maxlength="512">
+<label for="mexc-api-secret">Secret key</label><input id="mexc-api-secret" type="password" autocomplete="new-password" required maxlength="512">
+<label style="display:flex;gap:8px"><input id="mexc-no-withdrawals" type="checkbox" required style="width:auto"> I confirm withdrawals and transfers are disabled for this API key</label>
+<button id="mexc-connect-submit" type="submit">Connect and verify MEXC</button></form><p id="mexc-connection-status" class="notice" aria-live="polite">Not connected.</p><button id="mexc-verify-saved" type="button" class="secondary">Verify saved MEXC key</button> <button id="mexc-disconnect" type="button" class="secondary">Disconnect MEXC</button></div>
+<div class="panel"><h4>Bitget</h4><form id="bitget-connect-form" class="customer-auth" autocomplete="off">
+<label for="bitget-api-key">API key</label><input id="bitget-api-key" type="password" autocomplete="off" required maxlength="512">
+<label for="bitget-api-secret">Secret key</label><input id="bitget-api-secret" type="password" autocomplete="new-password" required maxlength="512">
+<label for="bitget-passphrase">API passphrase</label><input id="bitget-passphrase" type="password" autocomplete="new-password" required maxlength="256">
+<label style="display:flex;gap:8px"><input id="bitget-no-withdrawals" type="checkbox" required style="width:auto"> Withdrawals and transfers disabled</label>
+<button id="bitget-connect-submit" type="submit">Connect and verify Bitget</button></form><p id="bitget-connection-status" class="notice" aria-live="polite">Not connected.</p><button id="bitget-verify-saved" type="button" class="secondary">Verify saved Bitget key</button> <button id="bitget-disconnect" type="button" class="secondary">Disconnect Bitget</button><p class="muted">Checks UTA trading permission and rejects withdrawal/transfer access. Live Bitget order execution is not enabled yet.</p></div>
+</div>
+</section>
+</section>
+<section class="panel" data-dashboard-page id="bybit-live-trading">
+<div class="section-head"><div><p class="eyebrow">REAL EXCHANGE EXECUTION</p><h3>Bybit real-money Spot orders</h3></div><span class="muted">Mainnet · real funds</span></div>
+<p class="warning"><b>Real-money warning:</b> Orders sent here can execute using your actual Bybit funds. This panel is manual Spot limit-order execution, not automatic arbitrage. It never transfers funds or enables withdrawals, leverage or futures. Start with an amount you can afford to lose.</p>
+<p class="sub">Connect and verify your Bybit mainnet API key in “Connect Bybit” first. The key must have SpotTrade permission; Withdraw and all transfer permissions must remain disabled. ICHA checks available balances, Bybit's pair rules, a maximum 25 USDT order value and a 30% maximum allocation of the available asset balance. Limit orders may remain open and may not fill.</p>
+<div id="bybit-live-account" class="notice">Sign in and connect a verified Bybit mainnet API key to load real balances.</div>
+<div id="bybit-live-rules" class="sub">Pair quantity and price increments are checked before each order.</div>
+<button id="bybit-live-refresh" type="button" class="secondary">Refresh real account balance</button>
+<h4>Submit a real Spot limit order</h4>
+<form id="bybit-live-order-form" class="customer-auth" autocomplete="off">
+<label for="bybit-live-symbol">USDT Spot pair</label><input id="bybit-live-symbol" value="BTCUSDT" maxlength="15" required>
+<label for="bybit-live-side">Side</label><select id="bybit-live-side"><option value="Buy">Buy</option><option value="Sell">Sell</option></select>
+<label for="bybit-live-qty">Quantity (coin)</label><input id="bybit-live-qty" type="number" min="0.00000001" step="any" required>
+<label for="bybit-live-price">Limit price (USDT)</label><input id="bybit-live-price" type="number" min="0.00000001" step="any" required>
+<label style="display:flex;align-items:flex-start;gap:10px"><input id="bybit-live-confirm" type="checkbox" required style="width:auto;margin-top:3px"> I understand this submits a real order on my Bybit mainnet account and authorise this order.</label>
+<button id="bybit-live-submit" type="submit">Place real Bybit Spot limit order</button>
+</form>
+<p id="bybit-live-status" class="notice" aria-live="polite">Real-money orders are not sent until you complete the confirmation above and approve the browser confirmation.</p>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h4>Real Bybit order history</h4><button id="bybit-live-orders-refresh" type="button" class="secondary">Refresh live history</button></div>
+<div id="bybit-live-orders" class="paper-history"><p class="muted">No live orders loaded.</p></div>
+</section>
+<section class="panel" data-dashboard-page id="bybit-testnet">
+<div class="section-head"><div><p class="eyebrow">SAFE ORDER TESTING</p><h3>Bybit Testnet Spot</h3></div><span class="muted">Simulated funds only</span></div>
+<p class="notice">This is a separate Bybit Testnet connection. It cannot send orders to your real Bybit account. Create a Testnet API key with SpotTrade enabled and Withdrawals and Transfers disabled. Use the official <a href="https://testnet.bybit.com/" target="_blank" rel="noopener">Bybit Testnet website</a> to create your key and obtain simulated funds.</p>
+<form id="bybit-testnet-connect-form" class="customer-auth" autocomplete="off">
+<label for="bybit-testnet-api-key">Testnet API key</label><input id="bybit-testnet-api-key" type="password" autocomplete="off" required maxlength="512">
+<label for="bybit-testnet-api-secret">Testnet API secret</label><input id="bybit-testnet-api-secret" type="password" autocomplete="new-password" required maxlength="512">
+<label style="display:flex;align-items:flex-start;gap:10px"><input id="bybit-testnet-no-withdrawals" type="checkbox" required style="width:auto;margin-top:3px"> I confirm this is a Testnet key and withdrawals and transfers are disabled.</label>
+<button id="bybit-testnet-connect-submit" type="submit">Verify and save Testnet key</button>
+</form>
+<p id="bybit-testnet-connection-status" class="notice" aria-live="polite">No Testnet key verified.</p>
+<button id="bybit-testnet-verify-saved" type="button" class="secondary">Verify saved Testnet key</button> <button id="bybit-testnet-disconnect" type="button" class="secondary">Disconnect Testnet key</button>
+<div class="divider"></div>
+<h4>Place a simulated Spot limit order</h4>
+<p class="sub">Test orders only. Limit orders only. Maximum order value: 25 USDT. A submitted order may remain open and may not fill. This is not automated real-money trading.</p><p class="notice"><b>Testnet means practice:</b> Orders use simulated Testnet funds and do not represent a real purchase or sale. A successful submission may still remain unfilled until the market reaches your limit price.</p>
+<form id="bybit-testnet-order-form" class="customer-auth" autocomplete="off">
+<label for="bybit-testnet-symbol">USDT trading pair</label><input id="bybit-testnet-symbol" value="BTCUSDT" maxlength="15" required>
+<label for="bybit-testnet-side">Side</label><select id="bybit-testnet-side"><option value="Buy">Buy</option><option value="Sell">Sell</option></select>
+<label for="bybit-testnet-qty">Quantity (coin)</label><input id="bybit-testnet-qty" type="number" min="0.00000001" step="any" required>
+<label for="bybit-testnet-price">Limit price (USDT)</label><input id="bybit-testnet-price" type="number" min="0.00000001" step="any" required>
+<button id="bybit-testnet-order-submit" type="submit">Place Testnet limit order</button>
+</form>
+<p id="bybit-testnet-order-status" class="notice" aria-live="polite">No Testnet orders placed from this page yet.</p>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h4>Testnet order history</h4><button id="bybit-testnet-orders-refresh" type="button" class="secondary">Refresh history</button></div>
+<div id="bybit-testnet-orders" class="paper-history"><p class="muted">Sign in and connect a Testnet key to load order history.</p></div>
+</section>
+
+<section class="panel" data-dashboard-page id="automatic-spot">
+<div class="section-head"><div><p class="eyebrow">AUTOMATION PREPARATION · REAL ORDERS DISABLED</p><h3>Automatic Spot trading</h3></div><span class="muted">Preparation only</span></div>
+<p class="warning"><b>Automatic real-money trading is OFF.</b> This page does not submit, schedule or queue exchange orders. Do not turn on SpotTrade API permissions for this preparation stage. Your existing manual Bybit order panel remains separate and unchanged.</p>
+<p class="sub">The planned system will require each customer to connect their own exchange account, explicitly opt in, choose limits and pass account and market safety checks. Each exchange must be tested independently before it can be enabled. A connection check is not permission to trade.</p>
+<div class="summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+<div class="panel"><small>AUTOMATIC EXECUTION</small><strong class="negative">OFF</strong></div>
+<div class="panel"><small>EXCHANGES IN SCOPE</small><strong>5</strong></div>
+<div class="panel"><small>CUSTOMER CONSENT</small><strong>Required</strong></div>
+<div class="panel"><small>EMERGENCY STOP</small><strong>Required before launch</strong></div>
+</div>
+<h4>Exchange readiness</h4>
+<div class="exchange-connect-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
+<div class="panel"><b>Bybit</b><p class="muted">Manual Spot orders exist. Automatic execution is not enabled.</p><span class="badge">Not enabled for automation</span></div>
+<div class="panel"><b>Binance</b><p class="muted">Connection verification only. Order execution adapter and testing are still required.</p><span class="badge">Not enabled for automation</span></div>
+<div class="panel"><b>OKX</b><p class="muted">Connection verification only. Order execution adapter and testing are still required.</p><span class="badge">Not enabled for automation</span></div>
+<div class="panel"><b>MEXC</b><p class="muted">Connection verification only. Order execution adapter and testing are still required.</p><span class="badge">Not enabled for automation</span></div>
+<div class="panel"><b>Bitget</b><p class="muted">Connection verification only. Order execution adapter and testing are still required.</p><span class="badge">Not enabled for automation</span></div>
+</div>
+<h4>Safety rules to be enforced before any live launch</h4>
+<ul class="sub">
+<li>Automatic execution stays OFF by default; each customer must opt in separately for each exchange.</li>
+<li>Spot only: no margin, futures, borrowing, withdrawals or transfers. Use trade-only API keys with IP restrictions where supported.</li>
+<li>Respect the existing 30% maximum allocation, 0.5% price-move guard and 0.15% slippage reserve per side; never relax them to force a trade.</li>
+<li>Keep the existing $2 daily paper-loss stop for simulation. Live trading needs a separately agreed customer loss cap and order-size cap before it can be activated.</li>
+<li>Check balances, symbol status, minimum quantity/notional, fees, order-book depth, stale prices, duplicate orders and partial fills before submitting.</li>
+<li>Record every decision, rejection, order ID, fill, fee and realized result. Reconcile order status after timeouts instead of blindly resubmitting.</li>
+<li>Provide customer stop controls and an owner emergency kill switch. Stop new orders immediately when data, exchange connectivity or account state is uncertain.</li>
+</ul>
+<div class="panel" id="automatic-engine-monitor">
+<h4>Automatic trade engine · Paper mode</h4>
+<p class="notice">The paper execution engine is already implemented in the scanner backend. It only runs for a customer after they start their own paper scanner. It simulates Spot buys and sells across the five public exchange order books; it never sends exchange orders or uses real balances.</p>
+<div class="summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+<div class="panel"><small>ENGINE STATUS</small><strong id="auto-engine-status">Checking…</strong></div>
+<div class="panel"><small>COMPLETED SCAN CYCLES</small><strong id="auto-engine-cycles">—</strong></div>
+<div class="panel"><small>PAIRS CHECKED LAST CYCLE</small><strong id="auto-engine-pairs">—</strong></div>
+<div class="panel"><small>TRADES THIS CYCLE</small><strong id="auto-engine-cycle-trades">—</strong></div>
+<div class="panel"><small>ALL-TIME PAPER TRADES</small><strong id="auto-engine-total-trades">—</strong></div>
+</div>
+<p id="auto-engine-detail" class="sub" aria-live="polite">Sign in to view your private paper engine.</p>
+<button id="auto-engine-refresh" type="button" class="secondary">Refresh engine status</button>
+<a class="button" href="#paper-trading">Open paper scanner controls</a>
+</div>
+<p class="notice"><b>Live execution remains disabled.</b> No customer API key is used by this paper engine. Before any real-money automation can be considered, each exchange adapter needs separate test coverage, customer consent, per-account limits, order reconciliation, and an independently verified emergency stop.</p>
+</section>
+<section class="panel paper-panel" data-dashboard-page id="paper-trading"><div class="section-head"><div><p class="eyebrow">CUSTOMER PAPER ACCOUNT</p><h3>Your personal paper scanner</h3></div><span class="muted">Simulation only</span></div><p class="notice">Create your own private virtual account with at least $50 USDT. You control your scanner independently; the owner can stop all customer scanners in an emergency.</p><p class="sub">Your account is separate from every other customer. The scanner checks all 60 configured USDT pairs every five minutes. It automatically simulates trades only for coins with funded virtual inventory; other coins remain scan-only. A scan does not guarantee a trade. No deposits, exchange API keys or real orders are used.</p><p class="notice"><b>Why might there be no trade?</b> The scanner can complete a full cycle and still place zero simulated trades. A trade is recorded only when a funded coin has fresh order-book data and passes the fee, spread, slippage, price-movement and daily-loss safety checks. The current paper account may have fewer funded coins than the 60 pairs being monitored; scan coverage is not the same as trade eligibility.</p><div id="paper-history" class="paper-history"><h4>Trade history</h4><p class="notice">Your personal trade history loads after sign-in.</p></div></section>
+<section class="warning" data-dashboard-page id="risk-notice"><b>Important risk notice</b><p>Use the dashboard in this order: public scan → review estimates → paper simulation → understand the results → only then consider optional, manually confirmed real orders. Do not treat an estimated opportunity or a paper result as guaranteed income.</p><p>Only a positive estimate is not a guarantee of profit. The scanner assumes you already hold funds and sellable coin inventory on both exchanges. It excludes withdrawal/network fees, taxes, delays, exchange fee discounts and changing prices. Check each exchange order book and your actual fees before trading. Start with paper trading.</p></section>
+<footer>ICHA GLOBAL • Read-only market comparison • No exchange API keys required</footer></main><script src="/app.js?v=33" defer></script><script src="/register.js?v=3" defer></script><script src="/login.js?v=5" defer></script><script src="/exchanges.js?v=4" defer></script><script src="/testnet.js?v=2" defer></script><script src="/live-trading.js?v=2" defer></script><script src="/automatic-engine.js?v=1" defer></script></body></html>
