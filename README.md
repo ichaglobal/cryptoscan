@@ -18,6 +18,7 @@ The legacy Node/Express files in the repository root are retained for reference 
 
 - Scheduled scans read public exchange market data and store scan history in D1.
 - The displayed spreads are **indicative top-of-book estimates**, not guaranteed executable fills or real profit. The current scanner applies a 0.40% fee/slippage reserve; the demo layer applies an additional 0.15% execution buffer.
+- Additional opportunity filters require positive bid/ask prices and positive sizes on both sides, reject cross-exchange quote divergence above 2%, and require at least $100 of displayed top-of-book liquidity on each route. These are conservative screening checks, not proof that either leg can be filled.
 - The automatic paper-trading endpoint intentionally rejects attempts to enable it (HTTP 409) until the simulator models failed fills, execution losses, and all trading costs. Do not remove this safety lock or start paper execution as part of routine maintenance.
 - The scheduled scanner does not place real exchange orders. Keep real-money trading disabled.
 - Existing D1 paper balances, ledger entries, customer records, and scan history are production data. Never reset, reseed, or modify them during a code deployment.
