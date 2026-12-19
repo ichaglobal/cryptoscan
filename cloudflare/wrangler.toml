@@ -1,0 +1,30 @@
+name = "icha-crypto-scanner"
+main = "worker.js"
+compatibility_date = "2026-12-12"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+usage_model = "standard"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "icha-crypto-scanner"
+database_id = "1f2d1008-b46e-4a96-8c5e-37de593b33cc"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true
+head_sampling_rate = 0.1
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+persist = true
+head_sampling_rate = 0.1
+
+[observability.traces]
+enabled = true
+persist = true
+head_sampling_rate = 0.1
