@@ -40,7 +40,7 @@ async function firstOk(urls,parse){
  {name:"Binance",load:()=>firstOk(["https://api.binance.com/api/v3/ticker/bookTicker","https://api-gcp.binance.com/api/v3/ticker/bookTicker","https://api1.binance.com/api/v3/ticker/bookTicker","https://api2.binance.com/api/v3/ticker/bookTicker","https://api3.binance.com/api/v3/ticker/bookTicker","https://api4.binance.com/api/v3/ticker/bookTicker","https://data-api.binance.vision/api/v3/ticker/bookTicker"],d=>new Map(d.filter(x=>x.symbol.endsWith("USDT")).map(x=>[x.symbol,{bid:+x.bidPrice,ask:+x.askPrice,bidQty:+x.bidQty,askQty:+x.askQty}])) )},
  {name:"Bybit",load:()=>firstOk(["https://api.bybit.com/v5/market/tickers?category=spot","https://api.bytick.com/v5/market/tickers?category=spot"],d=>{if(d.retCode!==0)throw Error(d.retMsg||"Bybit response error");return new Map((d.result?.list||[]).filter(x=>x.symbol.endsWith("USDT")).map(x=>[x.symbol,{bid:+x.bid1Price,ask:+x.ask1Price,bidQty:+x.bid1Size,askQty:+x.ask1Size}]))})},
  {name:"OKX",load:()=>firstOk(["https://www.okx.com/api/v5/market/tickers?instType=SPOT","https://openapi.okx.com/api/v5/market/tickers?instType=SPOT"],d=>{if(d.code!=="0")throw Error(d.msg||"OKX response error");return new Map((d.data||[]).filter(x=>x.instId.endsWith("-USDT")).map(x=>[x.instId.replace("-",""),{bid:+x.bidPx,ask:+x.askPx,bidQty:+x.bidSz,askQty:+x.askSz}]))})},
- {name:"Gate.io",load:()=>firstOk(["https://api.gateio.ws/api/v4/spot/tickers"],d=>new Map(d.filter(x=>x.currency_pair.endsWith("_USDT")).map(x=>[x.currency_pair.replace("_",""),{bid:+x.highest_bid,ask:+x.lowest_ask,bidQty:+(x.highest_bid_size||0),askQty:+(x.lowest_ask_size||0)}])) )},
+ {name:"Gate.io",load:()=>firstOk(["https://api.gateio.ws/api/v4/spot/tickers"],d=>new Map(d.filter(x=>x.currency_pair.endsWith("_USDT")).map(x=>[x.currency_pair.replace("_",""),{bid:+x.highest_bid,ask:+x.lowest_ask,bidQty:0,askQty:0}])) )},
  {name:"KuCoin",load:()=>firstOk(["https://api.kucoin.com/api/v1/market/allTickers"],d=>{if(d.code!=="200000")throw Error(d.msg||"KuCoin response error");return new Map((d.data?.ticker||[]).filter(x=>x.symbol.endsWith("-USDT")).map(x=>[x.symbol.replace("-",""),{bid:+x.bestBid,ask:+x.bestAsk,bidQty:+x.bestBidSize,askQty:+x.bestAskSize}]))})},
  {name:"Bitget",load:()=>firstOk(["https://api.bitget.com/api/v3/market/tickers?category=SPOT","https://api.bitget.com/api/v2/spot/market/tickers"],d=>{if(d.code!=="00000")throw Error(d.msg||"Bitget response error");return new Map((Array.isArray(d.data)?d.data:[]).filter(x=>String(x.symbol||"").endsWith("USDT")).map(x=>[x.symbol,{bid:+(x.bid1Price??x.bidPr??x.bidPrice),ask:+(x.ask1Price??x.askPr??x.askPrice),bidQty:+(x.bid1Size??x.bidSz??x.bidSize),askQty:+(x.ask1Size??x.askSz??x.askSize)}]))})},
  {name:"MEXC",load:()=>firstOk(["https://api.mexc.com/api/v3/ticker/bookTicker"],d=>new Map((Array.isArray(d)?d:[]).filter(x=>String(x.symbol||"").endsWith("USDT")).map(x=>[x.symbol,{bid:+x.bidPrice,ask:+x.askPrice,bidQty:+x.bidQty,askQty:+x.askQty}])) )},
@@ -49,6 +49,28 @@ async function firstOk(urls,parse){
  ];
  const settled=await Promise.all(sources.map(async s=>{try{return {name:s.name,map:await s.load()}}catch(e){errors.push(s.name+": "+String(e));return null}}));
  const venues=settled.filter(Boolean);
+ // Gate.io's bulk ticker response omits top-of-book sizes. Fetch single-pair tickers
+ // only for the most promising Gate.io comparisons so liquidity is based on real sizes.
+ const gate=venues.find(v=>v.name==="Gate.io");
+ if(gate){
+  const candidates=[];
+  for(const [symbol,gq] of gate.map){
+   if(!(gq.bid>0&&gq.ask>0))continue;
+   const others=venues.filter(v=>v!==gate).map(v=>v.map.get(symbol)).filter(q=>q&&q.bid>0&&q.ask>0);
+   let bestGross=-Infinity;
+   for(const q of others)bestGross=Math.max(bestGross,(q.bid/gq.ask-1)*100,(gq.bid/q.ask-1)*100);
+   if(bestGross>=0.30)candidates.push({symbol,bestGross});
+  }
+  candidates.sort((a,b)=>b.bestGross-a.bestGross);
+  await Promise.all(candidates.slice(0,12).map(async item=>{
+   try{
+    const pair=item.symbol.replace(/USDT$/,"_USDT");
+    const detailed=await firstOk(["https://api.gateio.ws/api/v4/spot/tickers?currency_pair="+encodeURIComponent(pair)],d=>new Map((Array.isArray(d)?d:[]).map(x=>[x.currency_pair?.replace("_",""),{bid:+x.highest_bid,ask:+x.lowest_ask,bidQty:+(x.highest_size||0),askQty:+(x.lowest_size||0)}])));
+    const q=detailed.get(item.symbol);
+    if(q&&q.bid>0&&q.ask>0)gate.map.set(item.symbol,q);
+   }catch(e){errors.push("Gate.io "+item.symbol+" size lookup: "+String(e))}
+  }));
+ }
  try{
  if(venues.length<2)throw Error("Fewer than two exchanges returned usable order-book ticker data: "+errors.join("; "));
  const pairs=new Set(venues.flatMap(v=>[...v.map.keys()])),rows=[];
