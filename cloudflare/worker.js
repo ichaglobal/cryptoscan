@@ -1,4 +1,4 @@
-const LOSS_LIMIT=2;const cors={"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type"};const json=(d,s=200)=>new Response(JSON.stringify(d,null,2),{status:s,headers:{...cors,"content-type":"application/json"}});const uid=()=>crypto.randomUUID();async function scan(env){
+const LOSS_LIMIT=2;const SAFETY={maxQuoteDivergence:1.02,minTopBookLiquidityUsdt:100,minNetPct:0.30,maxNetPct:1.00};const cors={"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type"};const json=(d,s=200)=>new Response(JSON.stringify(d,null,2),{status:s,headers:{...cors,"content-type":"application/json"}});const uid=()=>crypto.randomUUID();async function scan(env){
  const id=uid(),started=new Date().toISOString();
  await env.DB.prepare("INSERT INTO scan_cycles(id,started_at,status,details_json) VALUES(?,?,?,?)").bind(id,started,"running",'{"source":"Cloudflare","mode":"read-only"}').run();
  const errors=[];
@@ -75,15 +75,15 @@ async function firstOk(urls,parse){
  if(venues.length<2)throw Error("Fewer than two exchanges returned usable order-book ticker data: "+errors.join("; "));
  const pairs=new Set(venues.flatMap(v=>[...v.map.keys()])),rows=[];
  for(const symbol of pairs){
-  const quotes=venues.map(v=>({name:v.name,...(v.map.get(symbol)||{})})).filter(q=>Number.isFinite(q.bid)&&q.bid>0&&Number.isFinite(q.ask)&&q.ask>=q.bid&&(q.bidQty===undefined||Number.isFinite(q.bidQty))&&(q.askQty===undefined||Number.isFinite(q.askQty)));
+  const quotes=venues.map(v=>({name:v.name,...(v.map.get(symbol)||{})})).filter(q=>Number.isFinite(q.bid)&&q.bid>0&&Number.isFinite(q.ask)&&q.ask>=q.bid&&Number.isFinite(q.bidQty)&&q.bidQty>0&&Number.isFinite(q.askQty)&&q.askQty>0);
   if(quotes.length<2)continue;
-  const prices=quotes.flatMap(q=>[q.bid,q.ask]),lo=Math.min(...prices),hi=Math.max(...prices);if(hi/lo>1.05)continue;
+  const prices=quotes.flatMap(q=>[q.bid,q.ask]),lo=Math.min(...prices),hi=Math.max(...prices);if(!Number.isFinite(lo)||lo<=0||!Number.isFinite(hi)||hi/lo>SAFETY.maxQuoteDivergence)continue;
   let best=null;
   for(const buy of quotes)for(const sell of quotes){if(buy.name===sell.name)continue;if(!(Number.isFinite(buy.askQty)&&buy.askQty>0&&Number.isFinite(sell.bidQty)&&sell.bidQty>0))continue;const gross=(sell.bid/buy.ask-1)*100,net=gross-.40,liquidity=(buy.askQty>0&&sell.bidQty>0)?Math.min(buy.ask*buy.askQty,sell.bid*sell.bidQty):0;if(!best||net>best.estimated_net_pct)best={symbol,buy_exchange:buy.name,sell_exchange:sell.name,buy_price:buy.ask,sell_price:sell.bid,buy_size:buy.askQty,sell_size:sell.bidQty,spread_pct:+gross.toFixed(4),estimated_net_pct:+net.toFixed(4),available_usdt:+liquidity.toFixed(2),quotes:Object.fromEntries(quotes.map(q=>[q.name,{bid:q.bid,ask:q.ask,bid_size:q.bidQty,ask_size:q.askQty}])),price_source:"best bid/ask snapshot",indicative_only:true};}
   if(best)rows.push(best);
  }
  rows.sort((a,b)=>b.estimated_net_pct-a.estimated_net_pct);
- const riskRow=await env.DB.prepare("SELECT state_json FROM app_state WHERE state_key=\'risk_config\'").first();let minNet=1;try{minNet=Math.max(0,Number(JSON.parse(riskRow?.state_json||"{}").minimum_net_profit_usdt??1))}catch{}const qualified=rows.filter(x=>x.estimated_net_pct>=0.30&&x.estimated_net_pct<=1&&x.available_usdt>=10&&(x.available_usdt*x.estimated_net_pct/100)>=minNet).map(x=>({...x,estimated_net_profit_usdt:+(x.available_usdt*x.estimated_net_pct/100).toFixed(4)}));
+ const riskRow=await env.DB.prepare("SELECT state_json FROM app_state WHERE state_key=\'risk_config\'").first();let minNet=1;try{minNet=Math.max(0,Number(JSON.parse(riskRow?.state_json||"{}").minimum_net_profit_usdt??1))}catch{}const qualified=rows.filter(x=>x.estimated_net_pct>=SAFETY.minNetPct&&x.estimated_net_pct<=SAFETY.maxNetPct&&x.available_usdt>=SAFETY.minTopBookLiquidityUsdt&&(x.available_usdt*x.estimated_net_pct/100)>=minNet).map(x=>({...x,estimated_net_profit_usdt:+(x.available_usdt*x.estimated_net_pct/100).toFixed(4)}));
  const done=new Date().toISOString(),opp=qualified.length;
  await env.DB.prepare("UPDATE scan_cycles SET completed_at=?,status=?,scanned_pairs=?,error_count=?,opportunities_count=?,details_json=? WHERE id=?").bind(done,errors.length?"partial":"completed",pairs.size,errors.length,opp,JSON.stringify({exchanges:venues.map(v=>v.name),exchange_errors:errors,pricing:"best bid/ask; top-of-book only",fee_slippage_reserve_pct:0.40,scanned_symbols:pairs.size,comparable_pairs:rows.length,top:qualified.slice(0,50)}),id).run();
  const latest={cycle_id:id,started_at:started,completed_at:done,scanned_symbols:pairs.size,scanned_pairs:pairs.size,comparable_pairs:rows.length,opportunities_count:opp,exchanges:venues.map(v=>v.name),exchange_errors:errors,pricing:"best bid/ask; top-of-book only",fee_slippage_reserve_pct:0.40,top:qualified.slice(0,50)};
@@ -116,7 +116,7 @@ async function firstOk(urls,parse){
   if(auto&&!stopped&&Number(open?.n||0)===0){
    for(const r of rows){
     const net=Number(r.estimated_net_pct),available=Number(r.available_usdt),buy=Number(r.buy_price),sell=Number(r.sell_price),bq=Number(r.buy_size),sq=Number(r.sell_size);
-    if(!(net>=0.30&&net<=1&&available>=1.25&&buy>0&&sell>0&&bq>0&&sq>0))continue;
+    if(!(net>=SAFETY.minNetPct&&net<=SAFETY.maxNetPct&&available>=SAFETY.minTopBookLiquidityUsdt&&buy>0&&sell>0&&bq>0&&sq>0))continue;
     if(remaining<1.25)break;
     const qty=Math.min(remaining/buy,bq,sq);
     const notional=qty*buy;
