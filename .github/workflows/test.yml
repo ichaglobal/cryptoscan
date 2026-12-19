@@ -1,4 +1,4 @@
-name: Node tests
+name: Scanner checks
 on:
   push:
     branches: [main]
@@ -13,5 +13,10 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: node --check server.js && node --check lib/bybit-live.js && node --check public/live-trading.js
+      - name: Check JavaScript syntax
+        run: |
+          node --check server.js
+          node --check lib/bybit-live.js
+          node --check public/live-trading.js
+          node --input-type=module --check < cloudflare/worker.js
       - run: npm test
