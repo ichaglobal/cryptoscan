@@ -17,6 +17,23 @@ test("Kraken public USDT market data is included as a read-only venue", async ()
   assert.match(source, /0\/public\/Ticker\?pair=/);
 });
 
+test("Bybit connection test validates the API key without assuming a Unified account", async () => {
+  const source = await sourcePromise;
+  assert.match(source, /v5\/user\/query-api/);
+  assert.match(source, /Number\(data\.result\?\.readOnly\)!==1/);
+});
+
+test("Binance public market data prefers the official data-only hostname", async () => {
+  const source = await sourcePromise;
+  assert.ok(source.indexOf("https://data-api.binance.vision/api/v3/ticker/bookTicker") < source.indexOf("https://api.binance.com/api/v3/ticker/bookTicker"));
+});
+
+test("403 cooldowns respect exchange guidance and Retry-After", async () => {
+  const source = await sourcePromise;
+  assert.match(source, /host\.includes\('bybit'\).*600000/);
+  assert.match(source, /if\(status===429\|\|status===403\)/);
+});
+
 test("Gate regional official API endpoints are fallback-only", async () => {
   const source = await sourcePromise;
   assert.match(source, /api\.gate\.us\/api\/v4\/spot\/tickers/);
