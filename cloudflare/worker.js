@@ -2,7 +2,7 @@ const LOSS_LIMIT=2;const SAFETY={maxQuoteDivergence:1.02,minTopBookLiquidityUsdt
  const id=uid(),started=new Date().toISOString();
  await env.DB.prepare("INSERT INTO scan_cycles(id,started_at,status,details_json) VALUES(?,?,?,?)").bind(id,started,"running",'{"source":"Cloudflare","mode":"read-only"}').run();
  const errors=[];
- function exchangeKey(value){return String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"_")}function providerKey(host){const h=String(host||"").toLowerCase();return h.includes("okx")?"okx":h.includes("bybit")||h.includes("bytick")?"bybit":h.includes("bitget")?"bitget":h}function cooldownPathKey(host,path){return "exchange_cooldown_"+exchangeKey(host+"_"+path)}function cooldownProviderKey(host){return "exchange_cooldown_"+exchangeKey(providerKey(host))}
+ function exchangeKey(value){return String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"_")}function cooldownPathKey(host,path){return "exchange_cooldown_"+exchangeKey(host+"_"+path)}
 async function get(url){
  const r=await fetch(url,{headers:{"accept":"application/json","user-agent":"ICHA-Crypto-Scanner/1.0"},signal:AbortSignal.timeout(9000)});
  if(!r.ok){
@@ -14,7 +14,7 @@ async function get(url){
   }
   if(wait){
    // 403 blocks this endpoint; 429 is treated as a provider-wide rate limit.
-   const key=status===429?cooldownProviderKey(host):cooldownPathKey(host,u.pathname),until=Date.now()+wait,stamp=new Date().toISOString();
+   const key=cooldownPathKey(host,u.pathname),until=Date.now()+wait,stamp=new Date().toISOString();
    await env.DB.prepare("INSERT INTO app_state(state_key,state_json,updated_at) VALUES(?,?,?) ON CONFLICT(state_key) DO UPDATE SET state_json=excluded.state_json,updated_at=excluded.updated_at").bind(key,JSON.stringify({until,status,host,path:u.pathname,reason:"provider response cooldown"}),stamp).run()
   }
   const err=Error("HTTP "+status+" "+host+u.pathname);err.status=status;err.host=host;throw err
@@ -24,7 +24,7 @@ async function get(url){
 async function firstOk(urls,parse){
  let last;
  for(const url of urls){
-  const u=new URL(url),checks=[[cooldownPathKey(u.hostname,u.pathname),403],[cooldownProviderKey(u.hostname),429]];
+  const u=new URL(url),pathKey=cooldownPathKey(u.hostname,u.pathname),checks=[[pathKey,403],[pathKey,429]];
   let cooling=false;
   for(const [key,expectedStatus] of checks){
    const saved=await env.DB.prepare("SELECT state_json FROM app_state WHERE state_key=?").bind(key).first();
@@ -32,7 +32,7 @@ async function firstOk(urls,parse){
   }
   if(cooling)continue;
   try{const parsed=parse(await get(url));if(!parsed||typeof parsed.size!=="number"||parsed.size===0)throw Error("Endpoint returned no usable market tickers");return parsed}
-  catch(e){last=e;if(e.status===429)break}
+  catch(e){last=e}
  }
  throw last||Error("No exchange endpoint responded")
 }
@@ -40,7 +40,7 @@ async function firstOk(urls,parse){
  {name:"Binance",load:()=>firstOk(["https://api.binance.com/api/v3/ticker/bookTicker","https://api-gcp.binance.com/api/v3/ticker/bookTicker","https://api1.binance.com/api/v3/ticker/bookTicker","https://api2.binance.com/api/v3/ticker/bookTicker","https://api3.binance.com/api/v3/ticker/bookTicker","https://api4.binance.com/api/v3/ticker/bookTicker","https://data-api.binance.vision/api/v3/ticker/bookTicker"],d=>new Map(d.filter(x=>x.symbol.endsWith("USDT")).map(x=>[x.symbol,{bid:+x.bidPrice,ask:+x.askPrice,bidQty:+x.bidQty,askQty:+x.askQty}])) )},
  {name:"Bybit",load:()=>firstOk(["https://api.bybit.com/v5/market/tickers?category=spot","https://api.bytick.com/v5/market/tickers?category=spot"],d=>{if(d.retCode!==0)throw Error(d.retMsg||"Bybit response error");return new Map((d.result?.list||[]).filter(x=>x.symbol.endsWith("USDT")).map(x=>[x.symbol,{bid:+x.bid1Price,ask:+x.ask1Price,bidQty:+x.bid1Size,askQty:+x.ask1Size}]))})},
  {name:"OKX",load:()=>firstOk(["https://www.okx.com/api/v5/market/tickers?instType=SPOT","https://openapi.okx.com/api/v5/market/tickers?instType=SPOT"],d=>{if(d.code!=="0")throw Error(d.msg||"OKX response error");return new Map((d.data||[]).filter(x=>x.instId.endsWith("-USDT")).map(x=>[x.instId.replace("-",""),{bid:+x.bidPx,ask:+x.askPx,bidQty:+x.bidSz,askQty:+x.askSz}]))})},
- {name:"Gate.io",load:()=>firstOk(["https://api.gateio.ws/api/v4/spot/tickers"],d=>new Map(d.filter(x=>x.currency_pair.endsWith("_USDT")).map(x=>[x.currency_pair.replace("_",""),{bid:+x.highest_bid,ask:+x.lowest_ask,bidQty:0,askQty:0}])) )},
+ {name:"Kraken",load:async()=>{const pairs=await firstOk(["https://api.kraken.com/0/public/AssetPairs"],d=>{if(d.error?.length)throw Error(d.error.join("; "));const m=new Map();for(const [key,p] of Object.entries(d.result||{})){const ws=String(p.wsname||"");if(!ws.endsWith("/USDT"))continue;const symbol=ws.replace("/","").replace(/^XBT/,"BTC");m.set(key,symbol)}return m});if(!pairs.size)throw Error("Kraken has no USDT spot pairs in AssetPairs");const url="https://api.kraken.com/0/public/Ticker?pair="+encodeURIComponent([...pairs.keys()].join(","));return firstOk([url],d=>{if(d.error?.length)throw Error(d.error.join("; "));const m=new Map();for(const [key,x] of Object.entries(d.result||{})){const symbol=pairs.get(key);if(!symbol)continue;m.set(symbol,{bid:+x.b?.[0],ask:+x.a?.[0],bidQty:+x.b?.[2],askQty:+x.a?.[2]})}return m})}},\n {name:"Gate.io",load:()=>firstOk(["https://api.gateio.ws/api/v4/spot/tickers","https://api.gate.us/api/v4/spot/tickers","https://api.gateeu.com/api/v4/spot/tickers"],d=>new Map(d.filter(x=>x.currency_pair.endsWith("_USDT")).map(x=>[x.currency_pair.replace("_",""),{bid:+x.highest_bid,ask:+x.lowest_ask,bidQty:0,askQty:0}])) )},
  {name:"KuCoin",load:()=>firstOk(["https://api.kucoin.com/api/v1/market/allTickers"],d=>{if(d.code!=="200000")throw Error(d.msg||"KuCoin response error");return new Map((d.data?.ticker||[]).filter(x=>x.symbol.endsWith("-USDT")).map(x=>[x.symbol.replace("-",""),{bid:+x.bestBid,ask:+x.bestAsk,bidQty:+x.bestBidSize,askQty:+x.bestAskSize}]))})},
  {name:"Bitget",load:()=>firstOk(["https://api.bitget.com/api/v3/market/tickers?category=SPOT","https://api.bitget.com/api/v2/spot/market/tickers"],d=>{if(d.code!=="00000")throw Error(d.msg||"Bitget response error");return new Map((Array.isArray(d.data)?d.data:[]).filter(x=>String(x.symbol||"").endsWith("USDT")).map(x=>[x.symbol,{bid:+(x.bid1Price??x.bidPr??x.bidPrice),ask:+(x.ask1Price??x.askPr??x.askPrice),bidQty:+(x.bid1Size??x.bidSz??x.bidSize),askQty:+(x.ask1Size??x.askSz??x.askSize)}]))})},
  {name:"MEXC",load:()=>firstOk(["https://api.mexc.com/api/v3/ticker/bookTicker"],d=>new Map((Array.isArray(d)?d:[]).filter(x=>String(x.symbol||"").endsWith("USDT")).map(x=>[x.symbol,{bid:+x.bidPrice,ask:+x.askPrice,bidQty:+x.bidQty,askQty:+x.askQty}])) )},
@@ -65,7 +65,7 @@ async function firstOk(urls,parse){
   await Promise.all(candidates.slice(0,12).map(async item=>{
    try{
     const pair=item.symbol.replace(/USDT$/,"_USDT");
-    const detailed=await firstOk(["https://api.gateio.ws/api/v4/spot/tickers?currency_pair="+encodeURIComponent(pair)],d=>new Map((Array.isArray(d)?d:[]).map(x=>[x.currency_pair?.replace("_",""),{bid:+x.highest_bid,ask:+x.lowest_ask,bidQty:+(x.highest_size||0),askQty:+(x.lowest_size||0)}])));
+    const detailed=await firstOk(["https://api.gateio.ws/api/v4/spot/tickers?currency_pair="+encodeURIComponent(pair),"https://api.gate.us/api/v4/spot/tickers?currency_pair="+encodeURIComponent(pair),"https://api.gateeu.com/api/v4/spot/tickers?currency_pair="+encodeURIComponent(pair)],d=>new Map((Array.isArray(d)?d:[]).map(x=>[x.currency_pair?.replace("_",""),{bid:+x.highest_bid,ask:+x.lowest_ask,bidQty:+(x.highest_size||0),askQty:+(x.lowest_size||0)}])));
     const q=detailed.get(item.symbol);
     if(q&&q.bid>0&&q.ask>0)gate.map.set(item.symbol,q);
    }catch(e){errors.push("Gate.io "+item.symbol+" size lookup: "+String(e))}
